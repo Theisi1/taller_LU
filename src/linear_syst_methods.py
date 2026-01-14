@@ -142,6 +142,34 @@ def descomposicion_LU(A: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return L, A
 
 
+def descomposicion_LU_pivoteo(A):
+    A = np.array(A, dtype=float)
+    n = A.shape[0]
+    assert A.shape[0] == A.shape[1], "A debe ser cuadrada."
+
+    U = A.copy()
+    L = np.zeros((n, n), dtype=float)
+    P = np.eye(n, dtype=float)
+
+    for i in range(n):
+        p = i + np.argmax(np.abs(U[i:, i]))
+        if U[p, i] == 0:
+            raise ValueError("Matriz singular: no existe LU.")
+
+        if p != i:
+            U[[i, p], :] = U[[p, i], :]
+            P[[i, p], :] = P[[p, i], :]
+            if i > 0:
+                L[[i, p], :i] = L[[p, i], :i]
+
+        L[i, i] = 1.0
+        for j in range(i + 1, n):
+            m = U[j, i] / U[i, i]
+            L[j, i] = m
+            U[j, i:] = U[j, i:] - m * U[i, i:]
+
+    return P, L, U
+
 # ####################################################################
 def resolver_LU(L: np.ndarray, U: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Resuelve un sistema de ecuaciones lineales mediante la descomposición LU.
